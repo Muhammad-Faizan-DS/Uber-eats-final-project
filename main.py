@@ -28,14 +28,11 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# Configure logging
+# Configure logging (file handler added after app init for Vercel /tmp path)
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
-    handlers=[
-        logging.FileHandler('logs/app.log'),
-        logging.StreamHandler()
-    ]
+    handlers=[logging.StreamHandler()]
 )
 logger = logging.getLogger(__name__)
 
@@ -54,19 +51,24 @@ from core.customer_history import CustomerHistory
 app = Flask(__name__, static_folder="static", template_folder="templates")
 app.secret_key = os.getenv("FLASK_SECRET_KEY") or secrets.token_hex(32)
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16MB max upload
-app.config['UPLOAD_FOLDER'] = 'static/uploads'
 app.config['WTF_CSRF_CHECK_DEFAULT'] = False
+
+IS_VERCEL = bool(os.getenv("VERCEL"))
+TMP_DIR = "/tmp" if IS_VERCEL else "."
+
+app.config['UPLOAD_FOLDER'] = f"{TMP_DIR}/uploads" if IS_VERCEL else "static/uploads"
 
 csrf = CSRFProtect(app)
 
-# Ensure upload folder exists
+# Ensure writable folders exist
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
-os.makedirs('logs', exist_ok=True)
+os.makedirs(f"{TMP_DIR}/logs", exist_ok=True)
+os.makedirs(f"{TMP_DIR}/data", exist_ok=True)
 
 # Initialize components
 RULES_PATH = os.getenv("RULES_PATH", "policies/policy_rules_base.json")
 MODEL_PATH = os.getenv("MODEL_PATH", "models/complaint_classifier.pkl")
-DB_PATH = os.getenv("DB_PATH", "data/complaints.db")
+DB_PATH = os.getenv("DB_PATH", f"{TMP_DIR}/data/complaints.db")
 
 engine = HybridEngine(RULES_PATH, MODEL_PATH)
 intelligence = ComplaintIntelligence()
