@@ -1,27 +1,58 @@
-# 🍔 Uber Eats Complaint AI - Enterprise System
+# ComplaintIQ - Enterprise Complaint Management System
 
-A comprehensive AI-powered complaint management system with ML classification, fraud detection, and admin operations.
+An AI-powered complaint management system with hybrid decision engine (policy rules + ML classification), fraud detection, SLA tracking, and a full admin dashboard.
+
+## Architecture
+
+```
+Customer submits complaint
+        │
+        ▼
+┌─────────────────┐
+│  Policy Rules   │──→ Match? → Decision (refund/deny/escalate)
+│  (JSON config)  │
+└────────┬────────┘
+         │ No match
+         ▼
+┌─────────────────┐
+│   ML Classifier │──→ Prediction → Decision
+│  (scikit-learn) │
+└────────┬────────┘
+         │ No model
+         ▼
+    Escalate (fallback)
+```
+
+Each complaint is also run through:
+- **Intelligence layer** — severity detection, root cause analysis, multi-issue classification, sentiment analysis
+- **Fraud detector** — pattern-based abuse scoring using customer history (SQLite)
+- **SLA engine** — deadline calculation based on severity (critical: 30min, high: 2hr, medium: 8hr, low: 24hr)
 
 ## Features
 
 ### Core Intelligence
-- **Severity Detection**: Critical, High, Medium, Low
-- **Multi-Issue Handling**: Detect multiple issues in one complaint
-- **Root Cause Analysis**: Restaurant, Delivery, Logistics, App issues
-- **Fraud Detection**: Pattern-based fraud risk scoring
-- **Explainable AI**: Clear reasoning for every decision
+- Hybrid decision engine (policy rules → ML → escalation fallback)
+- Severity detection (critical, high, medium, low)
+- Multi-issue classification from free text
+- Root cause analysis (restaurant, delivery, logistics, app, packaging, weather)
+- Fraud/abuse pattern detection with risk scoring
+- Explainable decisions with reasoning
 
 ### Customer Experience
-- **Complaint Templates**: Pre-built templates for common issues
-- **Evidence Upload**: Support for images and PDFs
-- **Email Notifications**: Beautiful HTML email summaries
+- Complaint submission with templates for common issues
+- Evidence file upload (images, PDFs)
+- AI-powered complaint text rewriting
+- Email notifications with HTML decision summaries
 
-### Admin Operations
-- **Dashboard**: Real-time stats and charts
-- **Analytics**: Time-series, category, severity, fraud charts
-- **Customer History**: Full complaint history per customer
-- **Batch Processing**: CSV upload for bulk classification
-- **Role-Based Access**: Admin, Agent, Viewer roles
+### Admin Dashboard
+- Real-time stats and analytics
+- Time-series charts (volume, decision, severity, fraud)
+- Customer complaint history and risk profiles
+- Batch CSV processing for bulk classification
+- Role-based access control (admin, agent, viewer)
+- SLA tracking with overdue alerts
+- SMTP configuration and testing
+- Audit log with CSV export
 
 ## Quick Start
 
@@ -31,7 +62,7 @@ pip install -r requirements.txt
 
 # Configure environment
 cp .env.example .env
-# Edit .env with your SMTP settings
+# Edit .env with your settings
 
 # Run the application
 python main.py
@@ -39,29 +70,85 @@ python main.py
 
 ## URLs
 
-- **Home**: http://localhost:8080
-- **Admin**: http://localhost:8080/admin (admin/admin123)
-- **API**: POST /api/classify
+| Endpoint | Description |
+|----------|-------------|
+| `http://localhost:8081` | Customer-facing home page |
+| `http://localhost:8081/admin` | Admin dashboard |
+| `http://localhost:8081/login` | Admin login |
+| `POST /api/classify` | Complaint classification API |
+| `POST /api/batch/classify` | Batch CSV processing |
+| `GET /api/analytics/overview` | Dashboard analytics |
+| `GET /health` | Health check |
 
 ## API Example
 
 ```bash
-curl -X POST http://localhost:8080/api/classify \
+curl -X POST http://localhost:8081/api/classify \
   -H "Content-Type: application/json" \
   -d '{
-    "order_id": "UE-12345",
+    "order_id": "ORD-12345",
     "issue_type": "late_delivery",
-    "complaint_text": "My food arrived 2 hours late",
-    "email": "customer@example.com"
+    "complaint_text": "My food arrived 2 hours late and was cold",
+    "email": "customer@example.com",
+    "order_value": 25.99
   }'
 ```
 
-## SMTP Setup (Gmail)
+**Response:**
+```json
+{
+  "complaint_id": "A1B2C3D4E5F6",
+  "decision": "refund",
+  "confidence": 0.85,
+  "source": "policy",
+  "severity": "high",
+  "sla_deadline": "2025-01-15T14:30:00",
+  "categories": ["late_delivery", "damaged_item"],
+  "fraud_risk": "low",
+  "root_cause": "logistics_delay",
+  "sentiment": "negative",
+  "explanation": "This is a high severity complaint about late delivery, damaged item. The root cause appears to be logistics delay."
+}
+```
 
-1. Enable 2-Step Verification
-2. Go to https://myaccount.google.com/apppasswords
-3. Generate App Password for "Mail"
-4. Use the 16-character password in SMTP_PASS
+## Project Structure
+
+```
+├── main.py                     # Flask app (routes, API, middleware)
+├── core/
+│   ├── hybrid_engine.py        # Policy rules + ML decision engine
+│   ├── intelligence.py         # Severity, root cause, sentiment analysis
+│   ├── fraud_detector.py       # Customer abuse pattern detection
+│   ├── customer_history.py     # Customer profile and history tracking
+│   ├── audit.py                # SQLite audit log
+│   └── mailer.py               # HTML email notifications
+├── policies/
+│   └── policy_rules_base.json  # Configurable policy rules
+├── templates/
+│   ├── index.html              # Customer-facing complaint form
+│   ├── login.html              # Admin login
+│   └── admin/                  # Dashboard, analytics, settings
+├── static/
+│   └── style.css               # Dark theme UI styles
+├── requirements.txt
+└── .env.example
+```
+
+## Tech Stack
+
+- **Backend:** Python, Flask
+- **ML:** scikit-learn, pandas, numpy
+- **Database:** SQLite (audit log, customer history, fraud detection)
+- **Email:** SMTP with HTML templates
+- **Frontend:** Vanilla JS, Chart.js, CSS custom properties
+
+## Demo Credentials
+
+| Role | Username | Password |
+|------|----------|----------|
+| Admin | `admin` | `admin123` |
+| Agent | `agent` | `agent123` |
+| Viewer | `viewer` | `viewer123` |
 
 ---
-© 2025 Uber Eats Complaint AI Demo
+Built as a demonstration of hybrid AI decision systems for complaint management.

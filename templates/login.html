@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Uber Eats Admin</title>
+    <title>Login - ComplaintIQ Admin</title>
     <link rel="stylesheet" href="/static/style.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -31,7 +31,7 @@
     <div class="login-page">
         <div class="login-card">
             <div class="login-logo">
-                <span class="logo"><span class="logo-uber">Uber</span><span class="logo-eats">Eats</span></span>
+                <span class="logo"><span class="logo-uber">Complaint</span><span class="logo-eats">IQ</span></span>
             </div>
             <h1 class="login-title">Admin Portal</h1>
             <p class="login-subtitle">Sign in to manage complaints and analytics</p>
@@ -41,6 +41,7 @@
             {% endif %}
             
             <form class="login-form" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="form-group">
                     <label>Username</label>
                     <input type="text" name="username" required placeholder="Enter username" autofocus>

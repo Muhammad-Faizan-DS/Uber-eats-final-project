@@ -1,5 +1,5 @@
 """
-Uber Eats Complaint AI - Enterprise Complaint Management System
+ComplaintIQ - Enterprise Complaint Management System
 Full-featured complaint classification with ML, fraud detection, and admin operations.
 """
 
@@ -10,16 +10,19 @@ import csv
 import uuid
 import hashlib
 import logging
+import secrets
 from functools import wraps
 from datetime import datetime, timedelta
 from collections import Counter, defaultdict
 from typing import Optional, Dict, Any, List, Tuple
 from io import StringIO
 
+import bcrypt
 from flask import (
     Flask, jsonify, request, render_template, redirect,
     url_for, session, Response, send_from_directory, g
 )
+from flask_wtf.csrf import CSRFProtect
 from werkzeug.utils import secure_filename
 from dotenv import load_dotenv
 
@@ -49,9 +52,12 @@ from core.customer_history import CustomerHistory
 # ============================================================================
 
 app = Flask(__name__, static_folder="static", template_folder="templates")
-app.secret_key = os.getenv("FLASK_SECRET_KEY", "dev-secret-change-in-production")
+app.secret_key = os.getenv("FLASK_SECRET_KEY") or secrets.token_hex(32)
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16MB max upload
 app.config['UPLOAD_FOLDER'] = 'static/uploads'
+app.config['WTF_CSRF_CHECK_DEFAULT'] = False
+
+csrf = CSRFProtect(app)
 
 # Ensure upload folder exists
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
@@ -68,20 +74,26 @@ audit_db = AuditDB(DB_PATH)
 fraud_detector = FraudDetector(DB_PATH)
 customer_history = CustomerHistory(DB_PATH)
 
-# User roles
+def _hash_pw(plain: str) -> str:
+    return bcrypt.hashpw(plain.encode(), bcrypt.gensalt()).decode()
+
+def _check_pw(plain: str, hashed: str) -> bool:
+    return bcrypt.checkpw(plain.encode(), hashed.encode())
+
+# User roles — passwords are bcrypt-hashed at startup
 USERS = {
     os.getenv("ADMIN_USER", "admin"): {
-        "password": os.getenv("ADMIN_PASSWORD", "admin123"),
+        "password": _hash_pw(os.getenv("ADMIN_PASSWORD", "admin123")),
         "role": "admin",
         "name": "Administrator"
     },
     "agent": {
-        "password": "agent123",
+        "password": _hash_pw(os.getenv("AGENT_PASSWORD", "agent123")),
         "role": "agent",
         "name": "Support Agent"
     },
     "viewer": {
-        "password": "viewer123",
+        "password": _hash_pw(os.getenv("VIEWER_PASSWORD", "viewer123")),
         "role": "viewer",
         "name": "Read Only User"
     }
@@ -102,10 +114,10 @@ ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'pdf', 'webp'}
 # ============================================================================
 
 DUMMY_ORDERS = [
-    {"id": "UE-10021", "restaurant": "McDonald's", "title": "Big Mac Meal", "total": 12.99, "status": "Delivered", "time_ago": "32 min", "date": "2025-01-15"},
-    {"id": "UE-10022", "restaurant": "Domino's Pizza", "title": "Large Pepperoni", "total": 18.50, "status": "Delivered", "time_ago": "2 hours", "date": "2025-01-15"},
-    {"id": "UE-10023", "restaurant": "KFC", "title": "Zinger Box Meal", "total": 14.99, "status": "Delivered", "time_ago": "Yesterday", "date": "2025-01-14"},
-    {"id": "UE-10024", "restaurant": "Subway", "title": "Footlong Italian BMT", "total": 11.49, "status": "Delivered", "time_ago": "2 days ago", "date": "2025-01-13"},
+    {"id": "ORD-10021", "restaurant": "McDonald's", "title": "Big Mac Meal", "total": 12.99, "status": "Delivered", "time_ago": "32 min", "date": "2025-01-15"},
+    {"id": "ORD-10022", "restaurant": "Domino's Pizza", "title": "Large Pepperoni", "total": 18.50, "status": "Delivered", "time_ago": "2 hours", "date": "2025-01-15"},
+    {"id": "ORD-10023", "restaurant": "KFC", "title": "Zinger Box Meal", "total": 14.99, "status": "Delivered", "time_ago": "Yesterday", "date": "2025-01-14"},
+    {"id": "ORD-10024", "restaurant": "Subway", "title": "Footlong Italian BMT", "total": 11.49, "status": "Delivered", "time_ago": "2 days ago", "date": "2025-01-13"},
 ]
 
 COMPLAINT_TEMPLATES = [
@@ -188,7 +200,7 @@ def login():
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "").strip()
         
-        if username in USERS and USERS[username]["password"] == password:
+        if username in USERS and _check_pw(password, USERS[username]["password"]):
             session["logged_in"] = True
             session["username"] = username
             session["role"] = USERS[username]["role"]
@@ -378,7 +390,7 @@ def _get_response_templates(decision, severity):
         "refund": [
             {"id": "full_refund", "title": "Full Refund", "text": "We apologize for the inconvenience. A full refund of ${amount} has been processed to your original payment method. Please allow 3-5 business days for it to appear."},
             {"id": "partial_refund", "title": "Partial Refund", "text": "We've processed a partial refund of ${amount} for the affected items. The amount will appear in your account within 3-5 business days."},
-            {"id": "credit", "title": "Account Credit", "text": "We've added ${amount} in Uber Eats credit to your account as compensation. This credit will be automatically applied to your next order."}
+            {"id": "credit", "title": "Account Credit", "text": "We've added ${amount} in account credit as compensation. This credit will be automatically applied to your next order."}
         ],
         "deny": [
             {"id": "policy", "title": "Policy Explanation", "text": "After reviewing your request, we're unable to process a refund at this time as the order was delivered as described. If you have additional information, please share it with us."},
@@ -673,7 +685,7 @@ def api_test_smtp():
             order_id="TEST-001",
             decision="refund",
             confidence=0.95,
-            reason="This is a test email from Uber Eats Complaint AI",
+            reason="This is a test email from ComplaintIQ",
             category="test",
             source="test",
             severity="low",
@@ -767,5 +779,5 @@ def api_top_customers():
 
 if __name__ == '__main__':
     port = int(os.getenv('PORT', 8081))
-    logger.info(f'Starting Uber Eats Complaint AI v3.0 on port {port}')
+    logger.info(f'Starting ComplaintIQ v3.0 on port {port}')
     app.run(host='0.0.0.0', port=port, debug=False)

@@ -20,7 +20,7 @@ def _get_smtp_config():
         "user": os.getenv("SMTP_USER", ""),
         "password": os.getenv("SMTP_PASS", ""),
         "from_email": os.getenv("SMTP_FROM", os.getenv("SMTP_USER", "")),
-        "from_name": os.getenv("SMTP_FROM_NAME", "Uber Eats Support"),
+        "from_name": os.getenv("SMTP_FROM_NAME", "ComplaintIQ Support"),
         "timeout": int(os.getenv("SMTP_TIMEOUT", "30")),
     }
 
@@ -50,7 +50,7 @@ def send_decision_email(to_email, order_id, decision, confidence, reason, catego
 <table width="100%" style="padding:40px 20px"><tr><td align="center">
 <table width="600" style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.1)">
 <tr><td style="background:linear-gradient(135deg,#000,#1f2937);padding:40px;text-align:center">
-<h1 style="margin:0;font-size:32px"><span style="color:#fff">Uber</span><span style="color:#22c55e">Eats</span></h1>
+<h1 style="margin:0;font-size:32px"><span style="color:#fff">Complaint</span><span style="color:#22c55e">IQ</span></h1>
 <p style="margin:10px 0 0;color:#9ca3af;font-size:14px">Complaint Resolution Center</p></td></tr>
 <tr><td style="padding:40px">
 <table width="100%" style="background:{style['bg']};border:2px solid {style['border']};border-radius:16px">
@@ -75,7 +75,7 @@ def send_decision_email(to_email, order_id, decision, confidence, reason, catego
 </table></td></tr></table></body></html>'''
 
         msg = MIMEMultipart("alternative")
-        msg["Subject"] = f"Uber Eats: {decision.upper()} - Order {order_id}"
+        msg["Subject"] = f"ComplaintIQ: {decision.upper()} - Order {order_id}"
         msg["From"] = f"{config['from_name']} <{config['from_email']}>"
         msg["To"] = to_email
         msg.attach(MIMEText(f"Decision: {decision.upper()}\nOrder: {order_id}\nReason: {reason}", "plain"))

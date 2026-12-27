@@ -1,4 +1,4 @@
-"""Core modules for Uber Eats Complaint AI."""
+"""Core modules for ComplaintIQ."""
 from .hybrid_engine import HybridEngine
 from .intelligence import ComplaintIntelligence
 from .audit import AuditDB
