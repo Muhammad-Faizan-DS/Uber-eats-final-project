@@ -5,26 +5,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - ComplaintIQ Admin</title>
     <link rel="stylesheet" href="/static/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        .login-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(168deg, #F8FAFC 0%, #EFF6FF 50%, #F0F9FF 100%); padding: 20px; }
-        .login-card { width: 100%; max-width: 400px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 36px; box-shadow: var(--shadow-lg); }
+        .login-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--bg); padding: 20px; }
+        .login-card { width: 100%; max-width: 400px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 36px; box-shadow: var(--shadow-lg); }
         .login-logo { text-align: center; margin-bottom: 28px; }
         .login-logo .logo { font-size: 24px; display: inline-flex; align-items: center; gap: 8px; }
-        .login-logo .logo-icon { width: 32px; height: 32px; border-radius: 8px; }
+        .login-logo .logo-mark { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: var(--accent-gradient); color: #0A101E; font-family: var(--font-display); font-weight: 800; font-size: 17px; }
         .login-title { text-align: center; margin-bottom: 6px; font-size: 22px; font-weight: 700; color: var(--text); }
         .login-subtitle { text-align: center; color: var(--text-secondary); margin-bottom: 28px; font-size: 14px; }
         .login-form { display: flex; flex-direction: column; gap: 16px; }
         .login-form .form-group { display: flex; flex-direction: column; gap: 6px; }
-        .login-form label { font-size: 13px; font-weight: 500; color: var(--text); }
-        .login-form input { padding: 11px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-size: 14px; font-family: var(--font); }
+        .login-form label { font-size: 13px; font-weight: 500; color: var(--text-secondary); }
+        .login-form input { padding: 11px 14px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-size: 14px; font-family: var(--font); }
         .login-form input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
         .login-form input::placeholder { color: var(--text-muted); }
         .login-form button { margin-top: 4px; }
-        .login-error { background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; padding: 10px 14px; border-radius: 6px; font-size: 13px; margin-bottom: 12px; }
+        .login-error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #FCA5A5; padding: 10px 14px; border-radius: 6px; font-size: 13px; margin-bottom: 12px; }
         .login-hint { text-align: center; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); }
         .login-hint p { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
-        .login-hint code { background: var(--bg-secondary); padding: 2px 7px; border-radius: 4px; font-size: 12px; color: var(--text-secondary); }
+        .login-hint code { background: rgba(255,255,255,0.06); padding: 2px 7px; border-radius: 4px; font-size: 12px; color: var(--text-secondary); }
         .back-link { display: block; text-align: center; margin-top: 20px; color: var(--text-secondary); font-size: 13px; transition: color 0.15s; }
         .back-link:hover { color: var(--accent); }
     </style>
@@ -34,8 +34,8 @@
         <div class="login-card">
             <div class="login-logo">
                 <span class="logo">
-                    <span class="logo-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;color:#fff"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
-                    <span class="logo-uber">Complaint</span><span class="logo-eats">IQ</span>
+                    <span class="logo-mark">C</span>
+                    <span class="logo-word">ComplaintIQ</span>
                 </span>
             </div>
             <h1 class="login-title">Admin Portal</h1>
