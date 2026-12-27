@@ -162,8 +162,8 @@ new Chart(document.getElementById('trendChart'), {
         datasets: [{
             label: 'Complaints',
             data: trend.map(d => d.count),
-            borderColor: '#22c55e',
-            backgroundColor: 'rgba(34,197,94,0.1)',
+            borderColor: '#0EA5E9',
+            backgroundColor: 'rgba(14,165,233,0.08)',
             fill: true,
             tension: 0.4
         }]
@@ -173,8 +173,8 @@ new Chart(document.getElementById('trendChart'), {
         maintainAspectRatio: false,
         plugins: { legend: { display: false } },
         scales: {
-            x: { grid: { display: false }, ticks: { color: '#6b7280' } },
-            y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#6b7280' }, beginAtZero: true }
+            x: { grid: { display: false }, ticks: { color: '#94A3B8' } },
+            y: { grid: { color: '#E2E8F0' }, ticks: { color: '#94A3B8' }, beginAtZero: true }
         }
     }
 });
@@ -187,14 +187,14 @@ new Chart(document.getElementById('decisionChart'), {
         labels: Object.keys(decisions).map(k => k.charAt(0).toUpperCase() + k.slice(1)),
         datasets: [{
             data: Object.values(decisions),
-            backgroundColor: ['#22c55e', '#ef4444', '#f59e0b'],
+            backgroundColor: ['#0EA5E9', '#EF4444', '#F59E0B'],
             borderWidth: 0
         }]
     },
     options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { position: 'bottom', labels: { color: '#9ca3af', padding: 16 } } }
+        plugins: { legend: { position: 'bottom', labels: { color: '#64748B', padding: 16 } } }
     }
 });
 
@@ -215,8 +215,8 @@ new Chart(document.getElementById('severityChart'), {
         maintainAspectRatio: false,
         plugins: { legend: { display: false } },
         scales: {
-            x: { grid: { display: false }, ticks: { color: '#6b7280' } },
-            y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#6b7280' }, beginAtZero: true }
+            x: { grid: { display: false }, ticks: { color: '#94A3B8' } },
+            y: { grid: { color: '#E2E8F0' }, ticks: { color: '#94A3B8' }, beginAtZero: true }
         }
     }
 });
@@ -239,8 +239,8 @@ new Chart(document.getElementById('categoryChart'), {
         maintainAspectRatio: false,
         plugins: { legend: { display: false } },
         scales: {
-            x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#6b7280' }, beginAtZero: true },
-            y: { grid: { display: false }, ticks: { color: '#6b7280' } }
+            x: { grid: { color: '#E2E8F0' }, ticks: { color: '#94A3B8' }, beginAtZero: true },
+            y: { grid: { display: false }, ticks: { color: '#94A3B8' } }
         }
     }
 });

@@ -5,15 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Error - ComplaintIQ</title>
     <link rel="stylesheet" href="/static/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
     <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px">
         <div>
-            <div style="font-size:72px;margin-bottom:24px">😕</div>
-            <h1 style="font-size:32px;margin-bottom:16px">Oops!</h1>
-            <p style="color:var(--text-secondary);margin-bottom:32px">{{ message or 'Something went wrong' }}</p>
-            <a href="/" class="btn-primary">Go Home</a>
+            <div style="width:64px;height:64px;margin:0 auto 20px;background:var(--accent-soft);border-radius:16px;display:flex;align-items:center;justify-content:center">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <h1 style="font-size:28px;font-weight:700;margin-bottom:12px;color:var(--text)">Something went wrong</h1>
+            <p style="color:var(--text-secondary);margin-bottom:28px;font-size:15px">{{ message or 'An unexpected error occurred. Please try again.' }}</p>
+            <a href="/" class="btn-primary">Back to Home</a>
         </div>
     </div>
 </body>
